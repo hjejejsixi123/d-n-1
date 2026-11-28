@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MEDILINK</title>
+<style>
+:root{--bg:#f6f8f7;--sf:#fff;--tx:#14221d;--mu:#5b6b65;--bd:#d5dfda;--ac:#0f766e;--ac2:#fff;--er:#b42318;--ok:#067647;--wn:#b54708;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1815;--sf:#16251f;--tx:#e8f1ed;--mu:#9bb0a8;--bd:#2a3d35;--ac:#2dd4bf;--ac2:#04211c;--er:#f97066;--ok:#47cd89;--wn:#fdb022;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1815;--sf:#16251f;--tx:#e8f1ed;--mu:#9bb0a8;--bd:#2a3d35;--ac:#2dd4bf;--ac2:#04211c;--er:#f97066;--ok:#47cd89;--wn:#fdb022;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 "Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--sf);z-index:10}
+header{position:sticky;top:env(safe-area-inset-top,0px);background:var(--sf);border-bottom:1px solid var(--bd);padding:10px 14px;z-index:9}
+h1{font-size:20px;margin:0 0 8px;letter-spacing:.2px}
+h1 span{color:var(--ac)}
+h2{font-size:17px;margin:0 0 10px}
+main{max-width:720px;margin:0 auto;padding:12px 14px 40px}
+nav{display:flex;gap:6px;overflow-x:auto}
+nav button{flex:1;white-space:nowrap}
+button,input,select,textarea{font:inherit;color:var(--tx)}
+button{background:var(--sf);border:1px solid var(--bd);border-radius:8px;padding:8px 12px;cursor:pointer}
+button.on,button.pri{background:var(--ac);color:var(--ac2);border-color:var(--ac)}
+button.warn{border-color:var(--er);color:var(--er)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+input,select,textarea{width:100%;background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:8px 10px;margin:4px 0 10px}
+label{font-size:14px;color:var(--mu)}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:14px;margin-bottom:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row>input{flex:1;min-width:110px;margin:0}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:14px}
+.bar select{width:auto;margin:0}
+.err{color:var(--er)}.ok{color:var(--ok)}.wn{color:var(--wn)}
+.mu{color:var(--mu);font-size:14px}
+.qr{background:#fff;display:inline-block;padding:8px;margin:8px 0}
+code{word-break:break-all;font-size:13px}
+#toast{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));background:var(--tx);color:var(--bg);padding:10px 14px;border-radius:8px;display:none;z-index:20}
+video{width:100%;max-height:220px;border-radius:8px;background:#000}
+.steps{display:flex;gap:6px;margin-bottom:12px;font-size:14px}.steps span{flex:1;text-align:center;padding:6px 4px;border:1px solid var(--bd);border-radius:8px;color:var(--mu)}.steps .on{background:var(--ac);color:var(--ac2);border-color:var(--ac)}.steps .done{color:var(--ok);border-color:var(--ok)}
+.badge{padding:8px 10px;border-radius:8px;border:1px solid var(--ok);color:var(--ok);margin:8px 0}.chk label{display:flex;gap:8px;align-items:center;color:var(--tx);font-size:16px;margin:4px 0}.chk input{width:auto;margin:0}
+</style>
+</head>
+<body>
+<header><h1>MEDI<span>LINK</span> <small class="mu">bản chạy thử</small></h1><div class="bar" id="locbar"></div><nav id="nav"></nav></header>
+<main id="main"></main><div id="toast" role="status"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const REG=[{"p":"Hà Nội","c":[["Hoàn Kiếm",21.03,105.85],["Cầu Giấy",21.03,105.79],["Hà Đông",20.96,105.77],["Long Biên",21.04,105.89],["Sơn Tây",21.14,105.5]]},{"p":"Huế","c":[["Huế",16.46,107.59],["Phú Bài",16.4,107.69]]},{"p":"Lai Châu","c":[["Lai Châu",22.4,103.46]]},{"p":"Điện Biên","c":[["Điện Biên Phủ",21.39,103.02]]},{"p":"Sơn La","c":[["Sơn La",21.33,103.91],["Mộc Châu",20.84,104.64]]},{"p":"Lạng Sơn","c":[["Lạng Sơn",21.85,106.76]]},{"p":"Quảng Ninh","c":[["Hạ Long",20.95,107.08],["Cẩm Phả",21.01,107.3],["Móng Cái",21.53,107.97],["Uông Bí",21.04,106.78]]},{"p":"Thanh Hóa","c":[["Thanh Hóa",19.81,105.78],["Sầm Sơn",19.74,105.9],["Bỉm Sơn",20.09,105.86]]},{"p":"Nghệ An","c":[["Vinh",18.68,105.68],["Cửa Lò",18.79,105.72],["Thái Hòa",19.33,105.45]]},{"p":"Hà Tĩnh","c":[["Hà Tĩnh",18.34,105.91],["Hồng Lĩnh",18.53,105.72]]},{"p":"Cao Bằng","c":[["Cao Bằng",22.67,106.26]]},{"p":"Tuyên Quang","c":[["Tuyên Quang",21.82,105.21],["Hà Giang",22.82,104.98]]},{"p":"Lào Cai","c":[["Lào Cai",22.48,103.97],["Yên Bái",21.72,104.9],["Sa Pa",22.34,103.84]]},{"p":"Thái Nguyên","c":[["Thái Nguyên",21.59,105.84],["Bắc Kạn",22.15,105.83],["Sông Công",21.47,105.84]]},{"p":"Phú Thọ","c":[["Việt Trì",21.32,105.4],["Vĩnh Yên",21.31,105.6],["Hòa Bình",20.82,105.34],["Phúc Yên",21.23,105.71]]},{"p":"Bắc Ninh","c":[["Bắc Ninh",21.19,106.07],["Bắc Giang",21.27,106.19],["Từ Sơn",21.12,105.95]]},{"p":"Hưng Yên","c":[["Hưng Yên",20.65,106.05],["Thái Bình",20.45,106.34]]},{"p":"Hải Phòng","c":[["Hải Phòng",20.86,106.68],["Hải Dương",20.94,106.33],["Chí Linh",21.13,106.39],["Đồ Sơn",20.71,106.79]]},{"p":"Ninh Bình","c":[["Ninh Bình",20.25,105.97],["Nam Định",20.43,106.18],["Phủ Lý",20.54,105.91],["Tam Điệp",20.16,105.91]]},{"p":"Quảng Trị","c":[["Đồng Hới",17.47,106.62],["Đông Hà",16.82,107.1]]},{"p":"Đà Nẵng","c":[["Đà Nẵng",16.05,108.21],["Hội An",15.88,108.34],["Tam Kỳ",15.57,108.47]]},{"p":"Quảng Ngãi","c":[["Quảng Ngãi",15.12,108.8],["Kon Tum",14.35,108.0]]},{"p":"Gia Lai","c":[["Quy Nhơn",13.78,109.22],["Pleiku",13.98,108.0],["An Nhơn",13.89,109.11]]},{"p":"Khánh Hòa","c":[["Nha Trang",12.24,109.19],["Phan Rang - Tháp Chàm",11.57,108.99],["Cam Ranh",11.92,109.14]]},{"p":"Lâm Đồng","c":[["Đà Lạt",11.94,108.44],["Phan Thiết",10.93,108.1],["Bảo Lộc",11.55,107.81],["Gia Nghĩa",12.0,107.69]]},{"p":"Đắk Lắk","c":[["Buôn Ma Thuột",12.67,108.04],["Tuy Hòa",13.08,109.3]]},{"p":"TP. Hồ Chí Minh","c":[["TP. Hồ Chí Minh",10.78,106.7],["Thủ Dầu Một",10.99,106.65],["Vũng Tàu",10.35,107.08],["Bà Rịa",10.5,107.17]]},{"p":"Đồng Nai","c":[["Biên Hòa",10.95,106.82],["Đồng Xoài",11.53,106.9],["Long Khánh",10.93,107.24]]},{"p":"Tây Ninh","c":[["Tây Ninh",11.31,106.1],["Tân An",10.53,106.41]]},{"p":"Cần Thơ","c":[["Cần Thơ",10.04,105.78],["Sóc Trăng",9.6,105.97],["Vị Thanh",9.78,105.47]]},{"p":"Vĩnh Long","c":[["Vĩnh Long",10.25,105.97],["Bến Tre",10.24,106.38],["Trà Vinh",9.93,106.34]]},{"p":"Đồng Tháp","c":[["Cao Lãnh",10.46,105.63],["Mỹ Tho",10.36,106.36],["Sa Đéc",10.3,105.76]]},{"p":"Cà Mau","c":[["Cà Mau",9.18,105.15],["Bạc Liêu",9.29,105.72]]},{"p":"An Giang","c":[["Rạch Giá",10.01,105.08],["Long Xuyên",10.37,105.43],["Phú Quốc",10.29,103.98],["Châu Đốc",10.7,105.12]]}];
+
+const ISS={CTD:'Hội Chữ thập đỏ',BV:'Cơ sở khám chữa bệnh',TT115:'Trung tâm cấp cứu 115',DEMO:'Mã thử nghiệm'};
+const cy=()=>new Date().getFullYear();
+const m97=s=>{let r=0;for(const c of s)r=(r*10+ +c)%97;return r};
+function genCert(iss){const y=cy(),n=String(crypto.getRandomValues(new Uint32Array(1))[0]%1e6).padStart(6,'0'),c=String(98-m97(y+n+'00')).padStart(2,'0');return `${iss}-${y}-${n}-${c}`}
+function checkCert(code){const m=/^([A-Z0-9]{2,5})-(\d{4})-(\d{6})-(\d{2})$/.exec(String(code).trim().toUpperCase());if(!m)return{ok:false,msg:'Sai định dạng (ví dụ CTD-2026-123456-NN)'};
+ if(!ISS[m[1]])return{ok:false,msg:'Đơn vị cấp không có trong danh mục'};const y=+m[2];if(y>cy()||y<cy()-3)return{ok:false,msg:'Chứng chỉ ngoài thời hạn (hiệu lực 3 năm)'};
+ if(m97(m[2]+m[3]+m[4])!==1)return{ok:false,msg:'Số kiểm tra không khớp, có thể nhập sai'};return{ok:true,iss:ISS[m[1]],year:y,code:String(code).trim().toUpperCase()}}
+const b64u=buf=>btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const unb64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+const EC={name:'ECDSA',namedCurve:'P-256'},SG={name:'ECDSA',hash:'SHA-256'};let KP=null;
+async function keys(){if(KP)return KP;let j=null;try{j=JSON.parse(localStorage.getItem('ml_demo3_key'))}catch(e){}
+ if(j){KP={priv:await crypto.subtle.importKey('jwk',j.priv,EC,false,['sign']),pub:await crypto.subtle.importKey('jwk',j.pub,EC,false,['verify'])};return KP}
+ const k=await crypto.subtle.generateKey(EC,true,['sign','verify']);const priv=await crypto.subtle.exportKey('jwk',k.privateKey),pub=await crypto.subtle.exportKey('jwk',k.publicKey);
+ try{localStorage.setItem('ml_demo3_key',JSON.stringify({priv,pub}))}catch(e){}KP={priv:k.privateKey,pub:k.publicKey};return KP}
+async function mkCode(p){const k=await keys(),d=[p.id,p.nonce,p.exp.toString(36)].join('.'),s=await crypto.subtle.sign(SG,k.priv,new TextEncoder().encode(d));return 'ML1.'+d+'.'+b64u(s)}
+async function verifyCode(t,find){const x=String(t).trim().replace(/^MEDILINK:/,'').split('.');if(x.length!==5||x[0]!=='ML1')return{ok:false,r:'Không phải mã MEDILINK hợp lệ'};
+ const k=await keys();let ok=false;try{ok=await crypto.subtle.verify(SG,k.pub,unb64(x[4]),new TextEncoder().encode(x.slice(1,4).join('.')))}catch(e){}
+ if(!ok)return{ok:false,r:'Chữ ký số không hợp lệ: mã bị sửa hoặc giả mạo'};
+ if(parseInt(x[3],36)<Date.now())return{ok:false,r:'Mã đã hết hạn, hãy cấp mã mới'};
+ const p=find(x[1]);if(!p)return{ok:false,r:'Hồ sơ không còn tồn tại'};if(p.nonce!==x[2])return{ok:false,r:'Mã này đã bị thu hồi'};return{ok:true,p}}
+
+const $=s=>document.querySelector(s),esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S={p:[],v:[],e:[]};try{S=JSON.parse(localStorage.getItem('ml_demo3'))||S}catch(e){}
+const save=()=>{try{localStorage.setItem('ml_demo3',JSON.stringify(S))}catch(e){}};
+const rnd=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),b=>b.toString(16).padStart(2,'0')).join('');
+async function H(s,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(s),'PBKDF2',false,['deriveBits']);const b=await crypto.subtle.deriveBits({name:'PBKDF2',salt:new TextEncoder().encode(salt),iterations:120000,hash:'SHA-256'},k,256);return Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('')}
+const weak=p=>/^(\d)\1+$/.test(p)||'0123456789'.includes(p)||'9876543210'.includes(p);
+const km=(a,b,c,d)=>{const r=x=>x*Math.PI/180,x=Math.sin(r(c-a)/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(r(d-b)/2)**2;return 12742*Math.asin(Math.sqrt(x))};
+const findP=id=>S.p.find(p=>p.id===id),YR=365*864e5;
+let cur={p:null,v:null},tab='f',loc=null,sel={pv:'',ct:''},locMsg='Chưa chọn vị trí',F={},ui={step:1,vr:null,cam:null,r:10,qr:'',priv:'',res:'',seed:''};
+const lock=k=>{const f=F[k];if(f&&Date.now()>=f.t){delete F[k];return false}return !!f&&f.n>=5},bad=k=>{const f=F[k]||{n:0};f.n++;f.t=Date.now()+9e5;F[k]=f};
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',3500)}
+const opt=(a,v)=>a.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('');
+function locBar(){const cs=(REG.find(x=>x.p===sel.pv)||{c:[]}).c.map(c=>c[0]);$('#locbar').innerHTML=`<select id="pv" aria-label="Tỉnh/thành phố"><option value="">Chọn tỉnh/thành</option>${opt(REG.map(x=>x.p),sel.pv)}</select><select id="ct" aria-label="Thành phố/khu vực" ${sel.pv?'':'disabled'}><option value="">Chọn thành phố</option>${opt(cs,sel.ct)}</select><button data-a="gps">📍 GPS</button><span class="${loc?'ok':'wn'}">${esc(locMsg)}</span>`}
+function gps(){if(!navigator.geolocation){locMsg='Không hỗ trợ định vị. Hãy chọn tỉnh và thành phố.';return locBar()}locMsg='Đang lấy vị trí…';locBar();navigator.geolocation.getCurrentPosition(p=>{loc={lat:p.coords.latitude,lng:p.coords.longitude};locMsg='Đã lấy GPS'+(sel.ct?' (giữ '+sel.ct+')':'');locBar()},e=>{locMsg=(e.code===1?'Bạn đã từ chối quyền vị trí. ':'Không lấy được vị trí. ')+'Hãy chọn tỉnh và thành phố.';locBar()},{timeout:8000,maximumAge:6e4})}
+const fld=(l,n,x='')=>`<label>${l}</label><input name="${n}" ${x}>`;
+const P=()=>findP(cur.p),VL=()=>S.v.find(v=>v.id===cur.v);
+const cov=()=>{const c={};S.v.filter(v=>v.ok).forEach(v=>c[v.pv]=(c[v.pv]||0)+1);return c};
+const SYM=['Không phản ứng / bất tỉnh','Ngừng thở hoặc khó thở','Chảy máu nhiều','Đau ngực','Co giật','Chấn thương / gãy xương'];
+const vres=()=>{const r=ui.vr;if(!r)return '';if(!r.ok)return `<p class="err">✖ ${esc(r.r)}</p>`;const p=r.p;return `<div class="badge">✔ Mã xác thực: chữ ký số đúng, còn hạn, chưa bị thu hồi</div><p><b>${esc(p.name)}</b><br>Nhóm máu: ${esc(p.blood)}<br>Dị ứng: ${esc(p.allergy)||'không ghi'}<br>Bệnh nền: ${esc(p.cond)||'không ghi'}<br>Liên hệ: ${esc(p.contact)}</p><button class="pri" data-a="next">Tiếp tục: ghi tình trạng</button>`};
+const V={
+f:()=>{const st=ui.step,stp=`<div class="steps">${['Quét mã','Ghi tình trạng','Gửi cấp cứu'].map((x,i)=>`<span class="${st===i+1?'on':st>i+1?'done':''}">${i+1}. ${x}</span>`).join('')}</div>`;
+ if(st===1)return stp+`<section class="card"><h2>Quét mã QR y tế</h2><div class="row"><input id="tok" placeholder="Dán mã ML1.…"><button class="pri" data-a="scan">Kiểm tra mã</button></div>${'BarcodeDetector' in window?`<p><button data-a="cam">${ui.cam?'Tắt camera':'📷 Quét bằng camera'}</button></p><video id="vid" playsinline muted ${ui.cam?'':'hidden'}></video>`:'<p class="mu">Trình duyệt không hỗ trợ quét camera, hãy dán mã.</p>'}<div>${vres()}</div><p><button data-a="skip">Không có mã, ghi tình trạng ngay</button> <button data-a="fake">Thử mã giả mạo (demo)</button></p></section>`;
+ if(st===2)return stp+`<section class="card"><h2>Ghi tình trạng cấp cứu</h2>${ui.vr&&ui.vr.ok?`<p class="ok">Đã xác thực hồ sơ: <b>${esc(ui.vr.p.name)}</b></p>`:'<p class="wn">Không có mã y tế xác thực. Thông tin bệnh nhân sẽ không đính kèm.</p>'}<form data-f="em"><label>Dấu hiệu nguy hiểm</label><div class="chk">${SYM.map((s,i)=>`<label><input type="checkbox" name="s${i}"> ${s}</label>`).join('')}</div><label>Mức độ</label><select name="lvl"><option>Nguy kịch</option><option>Nặng</option><option>Vừa</option></select><label>Mô tả thêm</label><textarea name="desc" rows=2 maxlength=200></textarea><label>Bán kính tìm: <b id="rv">${ui.r}</b> km</label><input type="range" name="radius" min=1 max=100 value="${ui.r}" id="rad"><p class="mu">Vị trí: chọn tỉnh/thành và thành phố ở thanh trên, hoặc dùng GPS.</p><div class="row"><button type="button" data-a="back">Quay lại</button><button class="pri">Gửi cấp cứu</button></div></form></section>`;
+ const c=cov(),ks=Object.keys(c);return stp+`<section class="card"><h2>Đã gửi yêu cầu</h2><p class="ok">${esc(ui.res)}</p><button class="pri" data-a="again">Ca mới</button></section><section class="card"><h2>Phủ sóng: ${ks.length}/34 tỉnh, thành</h2><p class="mu">${ks.map(k=>esc(k)+' ('+c[k]+')').join(', ')||'Chưa có tình nguyện viên đã xác minh.'}</p></section>`},
+c:()=>{const v=VL();if(!v)return '<p class="mu">Đăng nhập tình nguyện viên (đã duyệt) ở tab TNV để nhận ca.</p>';if(!v.ok)return '<p class="wn">Tài khoản chưa được đối chiếu chứng chỉ nên chưa nhận được ca.</p>';
+ const L=S.e.filter(e=>(e.status==='open'&&km(v.lat,v.lng,e.lat,e.lng)<=e.r)||e.by===v.id);
+ return `<section class="card"><h2>Ca cấp cứu gần bạn</h2>${L.map(e=>{const mine=e.by===v.id,p=mine&&e.pid&&findP(e.pid);return `<p><b>${esc(e.lvl)}</b>: ${esc(e.sym.join(', ')||'không chọn dấu hiệu')}<br>${esc(e.desc)}<br><span class="mu">${km(v.lat,v.lng,e.lat,e.lng).toFixed(1)} km · ${e.pid?(e.auth?'Có mã y tế đã xác thực':'Mã chưa xác thực'):'Không có mã y tế'} · ${e.status==='open'?'Đang chờ':mine?'Bạn đang xử lý':e.status==='taken'?'Đã có người nhận':'Hoàn tất'}</span>${p?`<br><b>Bệnh nhân:</b> ${esc(p.name)}, máu ${esc(p.blood)}, dị ứng: ${esc(p.allergy)||'không'}, bệnh nền: ${esc(p.cond)||'không'}, liên hệ ${esc(p.contact)}`:''}<br>${e.status==='open'?`<button class="pri" data-a="accept" data-id="${e.id}">Nhận ca</button>`:mine&&e.status==='taken'?`<button data-a="done" data-id="${e.id}">Hoàn tất</button>`:''}</p>`}).join('')||'<p class="mu">Chưa có ca trong bán kính.</p>'}</section>`},
+p:()=>P()?`<section class="card"><h2>Hồ sơ của bạn</h2><p>Mã hồ sơ: <code>${esc(P().id)}</code></p><div class="row"><button data-a="showqr">Hiện mã QR</button><button class="warn" data-a="revoke">Thu hồi &amp; cấp mã mới</button><button data-a="priv">Xem hồ sơ riêng</button><button data-a="plogout">Đăng xuất</button></div>${ui.qr?`<div class="qr" id="qr"></div><br><code>${esc(ui.qr)}</code><p class="mu">Mã có chữ ký số (ECDSA P-256), hiệu lực 1 năm.</p>`:''}<p>${ui.priv}</p><button class="warn" data-a="pdel">Xóa hồ sơ</button></section>`
+:`<section class="card"><h2>Tạo hồ sơ y tế khẩn cấp</h2><form data-f="pat">${fld('Họ tên','name','required maxlength=80')}${fld('PIN (6-8 số, không dùng 123456, 000000…)','pin','required pattern="[0-9]{6,8}" inputmode=numeric type=password autocomplete=new-password')}<label>Nhóm máu</label><select name="blood"><option>A</option><option>B</option><option>AB</option><option>O</option><option>Chưa rõ</option></select>${fld('Dị ứng','allergy','maxlength=120')}${fld('Bệnh nền','cond','maxlength=120')}${fld('Liên hệ khẩn cấp','contact','required maxlength=60')}<label>Ghi chú riêng</label><textarea name="notes" rows=2 maxlength=300></textarea><button class="pri">Lưu hồ sơ</button></form></section><section class="card"><h2>Đã có hồ sơ? Đăng nhập</h2><form data-f="plogin">${fld('Mã hồ sơ','id','required')}${fld('PIN','pin','required type=password autocomplete=current-password')}<button class="pri">Đăng nhập</button></form></section>`,
+v:()=>`${VL()?`<section class="card"><h2>Tài khoản tình nguyện viên</h2><p><b>${esc(VL().name)}</b> · ${esc(VL().ct)}, ${esc(VL().pv)}<br>Chứng chỉ: <code>${esc(VL().cert)}</code></p><p class="${VL().ok?'ok':'wn'}">${VL().ok?'Đã đối chiếu chứng chỉ, có thể nhận ca.':'Chờ đối chiếu chứng chỉ (mục Quản trị bên dưới).'}</p><div class="row"><button data-a="vlogout">Đăng xuất</button><button class="warn" data-a="vdel">Xóa tài khoản</button></div></section>`
+:`<section class="card"><h2>Đăng ký tình nguyện viên</h2><form data-f="vol">${fld('Họ tên','name','required maxlength=80')}${fld('Số điện thoại','phone','required inputmode=tel pattern="[0-9+ ]{9,14}"')}${fld('Mã chứng chỉ cấp cứu (dạng CTD-2026-123456-NN)','cert','required maxlength=24 autocomplete=off')}<p id="ch" class="mu">Chưa nhập mã.</p><p><button type="button" data-a="gencert">Tạo mã chứng chỉ mẫu (demo)</button></p>${fld('Mật khẩu (≥10 ký tự, có chữ và số)','password','required minlength=10 type=password autocomplete=new-password')}<p class="mu">Khu vực: chọn tỉnh/thành và thành phố ở thanh trên.</p><button class="pri">Gửi đăng ký</button></form></section><section class="card"><h2>Đăng nhập</h2><form data-f="vlogin">${fld('Số điện thoại','phone','required')}${fld('Mật khẩu','password','required type=password autocomplete=current-password')}<button class="pri">Đăng nhập</button></form></section>`}
+<section class="card"><h2>Quản trị (demo): đối chiếu chứng chỉ</h2><p class="mu">Bước 1 tự động: định dạng, đơn vị cấp, thời hạn, số kiểm tra. Bước 2 do quản trị đối chiếu với nơi cấp rồi mới duyệt.</p>${S.v.map(v=>{const c=checkCert(v.cert);return `<p><b>${esc(v.name)}</b> ${esc(v.phone)}<br><code>${esc(v.cert)}</code> <span class="${c.ok?'ok':'err'}">${c.ok?'✔ '+esc(c.iss)+', '+c.year:'✖ '+esc(c.msg)}</span><br><span class="mu">${esc(v.ct)}, ${esc(v.pv)}</span> <span class="${v.ok?'ok':'wn'}">${v.ok?'Đã đối chiếu: '+esc(v.by||''):'Chờ đối chiếu'}</span> ${v.ok||!c.ok?'':`<button data-a="verify" data-id="${v.id}">Đã đối chiếu nơi cấp → Duyệt</button>`}</p>`}).join('')||'<p class="mu">Chưa có tình nguyện viên.</p>'}</section>`,
+d:()=>`<section class="card"><h2>Công cụ thử nghiệm</h2><p class="mu">Dữ liệu chỉ nằm trong trình duyệt này. Dùng để thử lại nhiều lần.</p><div class="row"><button class="pri" data-a="seed">Nạp dữ liệu mẫu</button><button class="warn" data-a="wipe">Xóa toàn bộ dữ liệu</button></div><p>${ui.seed}</p></section>`
+};
+function render(){$('#nav').innerHTML=[['f','Cấp cứu'],['c','Nhận ca'],['p','Hồ sơ'],['v','TNV'],['d','Thử']].map(([k,l])=>`<button data-tab="${k}" class="${tab===k?'on':''}">${l}</button>`).join('');$('#main').innerHTML=V[tab]();if(ui.qr&&$('#qr')){if(typeof QRCode!=='undefined')try{new QRCode($('#qr'),{text:ui.qr,width:200,height:200,correctLevel:QRCode.CorrectLevel.L})}catch(e){}else $('#qr').textContent='Không tải được thư viện QR; dùng mã chữ.'}}
+const go=async f=>{try{await f()}catch(e){toast(e.message||'Có lỗi xảy ra')}};
+const chk=async t=>{ui.vr=await verifyCode(t,findP);render()};
+async function cam(){if(ui.cam){ui.cam.getTracks().forEach(t=>t.stop());ui.cam=null;return render()}
+ try{ui.cam=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});render();const v=$('#vid');v.srcObject=ui.cam;await v.play();const d=new BarcodeDetector({formats:['qr_code']});
+ (async function lp(){if(!ui.cam)return;try{const r=await d.detect(v);if(r.length){ui.cam.getTracks().forEach(t=>t.stop());ui.cam=null;return chk(r[0].rawValue)}}catch(e){}setTimeout(lp,400)})()}catch(e){ui.cam=null;toast('Không mở được camera. Hãy dán mã.');render()}}
+const mkP=async o=>{const id=rnd(4);S.p.push({id,name:o.name.trim().slice(0,80),pin:await H(o.pin,id),blood:o.blood,allergy:(o.allergy||'').slice(0,120),cond:(o.cond||'').slice(0,120),contact:o.contact.trim().slice(0,60),notes:(o.notes||'').slice(0,300),nonce:rnd(8),exp:Date.now()+YR});save();return id};
+const mkV=async(o,ok)=>{const id=rnd(4);S.v.push({id,name:o.name.trim().slice(0,80),phone:o.phone,cert:o.cert,pw:await H(o.password,id),pv:o.pv,ct:o.ct,lat:+o.lat.toFixed(2),lng:+o.lng.toFixed(2),ok:!!ok,by:ok?'quản trị demo':''});save()};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-tab],[data-a]');if(!t)return;if(t.dataset.tab){tab=t.dataset.tab;return render()}const a=t.dataset.a,id=t.dataset.id;
+ if(a==='gps')return gps();
+ if(a==='scan')return go(()=>chk($('#tok').value));
+ if(a==='cam')return go(cam);
+ if(a==='fake')return go(async()=>{if(!S.p.length)return toast('Hãy nạp dữ liệu mẫu trước');const x=(await mkCode(S.p[0])).split('.');x[2]=x[2].split('').reverse().join('');$('#tok').value=x.join('.');await chk(x.join('.'));toast('Mã đã bị sửa nên chữ ký không khớp')});
+ if(a==='next'){ui.step=2;return render()}
+ if(a==='skip'){ui.vr=null;ui.step=2;return render()}
+ if(a==='back'){ui.step=1;return render()}
+ if(a==='again'){ui.step=1;ui.vr=null;ui.res='';return render()}
+ if(a==='showqr')return go(async()=>{ui.qr=await mkCode(P());render()});
+ if(a==='revoke')return go(async()=>{const p=P();p.nonce=rnd(8);p.exp=Date.now()+YR;save();ui.qr=await mkCode(p);toast('Đã thu hồi mã cũ, cấp mã mới');render()});
+ if(a==='priv'){ui.priv='Ghi chú riêng: '+esc(P().notes||'(trống)');return render()}
+ if(a==='plogout'){cur.p=null;ui.qr=ui.priv='';return render()}
+ if(a==='pdel'){if(!confirm('Xóa hồ sơ và vô hiệu mã QR?'))return;S.p=S.p.filter(p=>p.id!==cur.p);save();cur.p=null;ui.qr=ui.priv='';return render()}
+ if(a==='vlogout'){cur.v=null;return render()}
+ if(a==='vdel'){if(!confirm('Xóa tài khoản tình nguyện viên?'))return;S.e.forEach(x=>{if(x.by===cur.v&&x.status==='taken'){x.status='open';x.by=null}});S.v=S.v.filter(v=>v.id!==cur.v);save();cur.v=null;return render()}
+ if(a==='gencert'){const i=document.querySelector('[name=cert]');i.value=genCert('DEMO');i.dispatchEvent(new Event('input',{bubbles:true}));return}
+ if(a==='verify'){const v=S.v.find(v=>v.id===id);if(!checkCert(v.cert).ok)return toast('Chứng chỉ không hợp lệ');v.ok=true;v.by='quản trị demo, '+new Date().toLocaleDateString('vi-VN');save();return render()}
+ if(a==='accept'){const v=VL(),x=S.e.find(x=>x.id===id);if(!v||!v.ok)return toast('Cần tình nguyện viên đã đối chiếu chứng chỉ');if(x.status!=='open')return toast('Ca này đã có người nhận');if(S.e.some(o=>o.status==='taken'&&o.by===v.id))return toast('Bạn đang xử lý một ca khác');x.status='taken';x.by=v.id;save();toast('Đã nhận ca');return render()}
+ if(a==='done'){const x=S.e.find(x=>x.id===id);if(x&&x.by===cur.v){x.status='done';save()}return render()}
+ if(a==='wipe'){if(!confirm('Xóa toàn bộ dữ liệu demo?'))return;S={p:[],v:[],e:[]};save();cur={p:null,v:null};ui={...ui,step:1,vr:null,qr:'',priv:'',res:'',seed:''};return render()}
+ if(a==='seed')return go(async()=>{const pid=await mkP({name:'Nguyễn Văn Mẫu',pin:'482916',blood:'O',allergy:'Penicillin',cond:'Hen suyễn',contact:'0900000000',notes:'Ghi chú riêng mẫu'});
+  const T=[['Hà Nội','Hoàn Kiếm','0911000001','Mẫu HN'],['Nghệ An','Vinh','0911000002','Mẫu Vinh'],['TP. Hồ Chí Minh','TP. Hồ Chí Minh','0911000003','Mẫu HCM']];
+  for(const [pv,ct,ph,nm] of T){const c=REG.find(x=>x.p===pv).c.find(x=>x[0]===ct);if(!S.v.some(v=>v.phone===ph))await mkV({name:nm,phone:ph,cert:genCert('CTD'),password:'Demo123456',pv,ct,lat:c[1],lng:c[2]},true)}
+  ui.seed=`Hồ sơ mẫu: mã <code>${pid}</code>, PIN <code>482916</code><br>Mã QR (dán ở bước 1): <code>${await mkCode(findP(pid))}</code><br>Tình nguyện viên mẫu (đã duyệt), mật khẩu <code>Demo123456</code>: 0911000001 (Hà Nội), 0911000002 (Nghệ An), 0911000003 (TP.HCM)`;render()});
+});
+document.addEventListener('change',e=>{if(e.target.id==='pv'){sel={pv:e.target.value,ct:''};loc=null;locMsg=sel.pv?'Chọn thành phố/khu vực':'Chưa chọn vị trí';locBar()}
+ if(e.target.id==='ct'){sel.ct=e.target.value;const c=(REG.find(x=>x.p===sel.pv)||{c:[]}).c.find(x=>x[0]===sel.ct);loc=c?{lat:c[1],lng:c[2]}:null;locMsg=c?sel.ct+', '+sel.pv:'Chọn thành phố/khu vực';locBar()}});
+document.addEventListener('input',e=>{if(e.target.id==='rad'){ui.r=+e.target.value;$('#rv').textContent=ui.r}
+ if(e.target.name==='cert'){const c=checkCert(e.target.value),h=$('#ch');if(h){h.className=e.target.value?(c.ok?'ok':'err'):'mu';h.textContent=e.target.value?(c.ok?'✔ Hợp lệ: '+c.iss+', năm '+c.year:'✖ '+c.msg):'Chưa nhập mã.'}}});
+document.addEventListener('submit',e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target)),k=e.target.dataset.f;go(async()=>{
+ if(k==='pat'){if(!/^\d{6,8}$/.test(f.pin)||weak(f.pin))throw new Error('PIN cần 6-8 số, không quá dễ đoán');cur.p=await mkP(f);toast('Đã tạo hồ sơ. Hãy lưu mã hồ sơ.')}
+ if(k==='plogin'){const key='p'+f.id.trim();if(lock(key))throw new Error('Tạm khóa 15 phút do sai PIN nhiều lần');const p=findP(f.id.trim());if(!p||await H(f.pin,p.id)!==p.pin){bad(key);throw new Error('Sai mã hồ sơ hoặc PIN')}delete F[key];cur.p=p.id}
+ if(k==='vol'){if(!sel.pv||!sel.ct||!loc)throw new Error('Hãy chọn tỉnh/thành và thành phố ở thanh trên');const c=checkCert(f.cert);if(!c.ok)throw new Error('Chứng chỉ: '+c.msg);if(S.v.some(v=>v.cert===c.code))throw new Error('Mã chứng chỉ này đã được dùng cho tài khoản khác');if(f.password.length<10||!/[A-Za-z]/.test(f.password)||!/\d/.test(f.password))throw new Error('Mật khẩu cần ≥10 ký tự, có chữ và số');if(S.v.some(v=>v.phone===f.phone))throw new Error('Số điện thoại đã đăng ký');await mkV({...f,cert:c.code,pv:sel.pv,ct:sel.ct,lat:loc.lat,lng:loc.lng},false);toast('Đã gửi. Quản trị cần đối chiếu chứng chỉ với nơi cấp trước khi duyệt.')}
+ if(k==='vlogin'){const key='v'+f.phone;if(lock(key))throw new Error('Tạm khóa 15 phút');const v=S.v.find(v=>v.phone===f.phone);if(!v||await H(f.password,v.id)!==v.pw){bad(key);throw new Error('Sai số điện thoại hoặc mật khẩu')}delete F[key];cur.v=v.id;if(!v.ok)toast('Tài khoản chưa được đối chiếu chứng chỉ')}
+ if(k==='em'){if(!loc)throw new Error('Hãy chọn tỉnh/thành và thành phố, hoặc dùng GPS');const sym=SYM.filter((s,i)=>f['s'+i]);if(!sym.length&&!(f.desc||'').trim())throw new Error('Hãy chọn dấu hiệu hoặc mô tả tình trạng');const r=+f.radius,ok=ui.vr&&ui.vr.ok;
+  S.e.push({id:rnd(4),pid:ok?ui.vr.p.id:null,auth:!!ok,sym,lvl:f.lvl,desc:(f.desc||'').trim().slice(0,200),lat:loc.lat,lng:loc.lng,r,status:'open',by:null});save();ui.res=`Đã gửi ca ${f.lvl}. Có ${S.v.filter(v=>v.ok&&km(v.lat,v.lng,loc.lat,loc.lng)<=r).length} tình nguyện viên đã đối chiếu chứng chỉ trong bán kính ${r} km.`;ui.step=3}
+ render()})});
+locBar();render();
+</script>
+</body>
+</html>
